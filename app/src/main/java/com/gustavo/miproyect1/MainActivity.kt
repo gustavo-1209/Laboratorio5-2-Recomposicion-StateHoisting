@@ -1,27 +1,32 @@
 package com.gustavo.miproyect1
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -29,14 +34,11 @@ import androidx.compose.ui.unit.dp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
 
         setContent {
             MaterialTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    LoginScreen(
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    SmartHome()
                 }
             }
         }
@@ -44,77 +46,84 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun LoginScreen(modifier: Modifier = Modifier) {
-    var username by remember { mutableStateOf("") }
+fun SmartHome() {
+    Log.d("RECOMPOSE", "DIBUJANDO PADRE (SmartHome)")
 
-    val isValid = username.length >= 3
-    val isButtonEnabled = username.length >= 5
+    // Estado principal: controla si la bombilla está encendida o apagada.
+    var isLightOn by remember { mutableStateOf(false) }
 
-    val message = if (isValid) {
-        "Nombre aceptado"
-    } else {
-        "Nombre muy corto (mín. 3)"
-    }
-
-    val messageColor = if (isValid) {
-        Color(0xFF2E7D32)
-    } else {
-        Color.Red
-    }
+    // Estado independiente para el reto de refrescar la interfaz.
+    var refreshCounter by remember { mutableIntStateOf(0) }
 
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Validador de Credenciales",
-            style = MaterialTheme.typography.headlineSmall
+            text = "Centro de Control Domótico",
+            style = MaterialTheme.typography.headlineMedium
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
-        OutlinedTextField(
-            value = username,
-            onValueChange = { username = it },
-            label = { Text("Nombre de Usuario") },
-            modifier = Modifier.fillMaxWidth()
-        )
+        LightBulb(isOn = isLightOn)
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
-        Text(
-            text = message,
-            color = messageColor,
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "Interruptor Principal")
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Switch(
+                checked = isLightOn,
+                onCheckedChange = { isLightOn = it }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         Button(
             onClick = {
-                // Acción simulada del botón
-            },
-            enabled = isButtonEnabled,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                disabledContainerColor = Color.LightGray,
-                disabledContentColor = Color.DarkGray
-            )
+                refreshCounter++
+                Log.d("RECOMPOSE", "BOTÓN REFRESCAR UI PRESIONADO: $refreshCounter")
+            }
         ) {
-            Text("Continuar")
+            Text(text = "Refrescar UI")
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = if (isButtonEnabled) {
-                "Botón habilitado: nombre válido para continuar"
+            text = "Actualizaciones de UI: $refreshCounter",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = if (isLightOn) {
+                "Estado: Luz encendida"
             } else {
-                "Ingrese mínimo 5 caracteres para habilitar el botón"
+                "Estado: Luz apagada"
             },
-            style = MaterialTheme.typography.bodySmall
+            color = if (isLightOn) Color(0xFFFFC107) else Color.Gray,
+            style = MaterialTheme.typography.bodyLarge
         )
     }
+}
+
+@Composable
+fun LightBulb(isOn: Boolean) {
+    Log.d("RECOMPOSE", "DIBUJANDO HIJO (LightBulb)")
+
+    Icon(
+        imageVector = Icons.Default.Star,
+        contentDescription = "Bombilla",
+        modifier = Modifier.size(120.dp),
+        tint = if (isOn) Color.Yellow else Color.Gray
+    )
 }
